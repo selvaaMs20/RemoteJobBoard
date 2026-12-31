@@ -23,6 +23,7 @@ namespace RemoteJobBoard.Core.Entities
 
         public string? RefreshToken { get; set; }
         public DateTime? RefreshTokenExpiry { get; set; }
+        public bool IsActive { get; set; } = true;
 
         //public ICollection<CompanyReview> Reviews { get; set; } = new List<CompanyReview>();
         //public ICollection<Notification> Notifications { get; set; } = new List<Notification>();

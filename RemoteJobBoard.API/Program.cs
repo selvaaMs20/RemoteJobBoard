@@ -7,6 +7,8 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using RemoteJobBoard.API.Middleware;
 using RemoteJobBoard.Application.Mappings;
+using RemoteJobBoard.Core.Entities;
+using RemoteJobBoard.Core.Enums;
 using RemoteJobBoard.Core.Interfaces;
 using RemoteJobBoard.Core.Settings;
 using RemoteJobBoard.Infrastructure.Data;
@@ -144,6 +146,28 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     db.Database.Migrate();
+
+    var adminEmail = app.Configuration["AdminSeed:Email"];
+    var adminPassword = app.Configuration["AdminSeed:Password"];
+
+    if (string.IsNullOrWhiteSpace(adminEmail) || string.IsNullOrWhiteSpace(adminPassword))
+    {
+        app.Logger.LogWarning(
+            "Admin seed skipped: AdminSeed:Email or AdminSeed:Password is not configured.");
+    }
+    else if (!db.Users.Any(u => u.Role == UserRole.Admin))
+    {
+        db.Users.Add(new User
+        {
+            Name = "Admin",
+            Email = adminEmail,
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword(adminPassword),
+            Role = UserRole.Admin,
+            IsEmailVerified = true
+        });
+        db.SaveChanges();
+        app.Logger.LogInformation("Admin user created: {Email}", adminEmail);
+    }
 }
 
 
